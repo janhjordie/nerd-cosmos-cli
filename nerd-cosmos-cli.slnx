@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Nerd.Cosmos.Azure/Nerd.Cosmos.Azure.csproj" />
+    <Project Path="src/Nerd.Cosmos.Cli/Nerd.Cosmos.Cli.csproj" />
+    <Project Path="src/Nerd.Cosmos.Core/Nerd.Cosmos.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Nerd.Cosmos.Tests/Nerd.Cosmos.Tests.csproj" />
+  </Folder>
+</Solution>
