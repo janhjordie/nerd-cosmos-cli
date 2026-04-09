@@ -11,6 +11,7 @@
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="FluentAssertions" Version="8.9.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="Spectre.Console.Testing" Version="0.55.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
@@ -20,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Nerd.Cosmos.Cli\Nerd.Cosmos.Cli.csproj" />
     <ProjectReference Include="..\..\src\Nerd.Cosmos.Core\Nerd.Cosmos.Core.csproj" />
     <ProjectReference Include="..\..\src\Nerd.Cosmos.Azure\Nerd.Cosmos.Azure.csproj" />
   </ItemGroup>

@@ -36,7 +36,8 @@ public sealed record ContainerLocator(
     string ResourceGroup,
     string AccountName,
     string DatabaseName,
-    string ContainerName);
+    string ContainerName,
+    string? AccountEndpoint = null);
 
 public enum CopyScopeMode
 {
@@ -82,3 +83,73 @@ public sealed record CopyPlan(
     bool HasDestructiveRisk,
     string Summary,
     IReadOnlyList<PlanIssue> Issues);
+
+public enum ContainerSelectionMode
+{
+    Single,
+    Multiple,
+    All,
+}
+
+public sealed record CopyPlanBatch(
+    ContainerSelectionMode SelectionMode,
+    IReadOnlyList<CopyPlan> Plans,
+    bool CanExecute,
+    string Summary,
+    IReadOnlyList<PlanIssue> Issues);
+
+public sealed record ContainerMapping(string SourceContainerName, string TargetContainerName);
+
+public enum ExecutionEnginePreference
+{
+    Auto,
+    NativeSdk,
+    Dmt,
+}
+
+public sealed record CopyExecutionOptions(
+    ExecutionEnginePreference EnginePreference,
+    bool ContinueOnError,
+    string? DmtPath = null);
+
+public enum CopyExecutionProgressStage
+{
+    Starting,
+    Succeeded,
+    Failed,
+    Skipped,
+}
+
+public sealed record CopyExecutionProgressUpdate(
+    string SourceContainerName,
+    string TargetContainerName,
+    MigrationEngineKind Engine,
+    CopyExecutionProgressStage Stage,
+    string Message,
+    string? ArtifactPath = null);
+
+public enum CopyExecutionStatus
+{
+    Succeeded,
+    Failed,
+    Skipped,
+}
+
+public sealed record CopyExecutionPlanResult(
+    string SourceContainerName,
+    string TargetContainerName,
+    MigrationEngineKind Engine,
+    CopyExecutionStatus Status,
+    int ItemsRead,
+    int ItemsWritten,
+    string Summary,
+    IReadOnlyList<string> Messages,
+    string? ArtifactPath = null);
+
+public sealed record CopyExecutionBatchResult(
+    ExecutionEnginePreference RequestedEngine,
+    IReadOnlyList<CopyExecutionPlanResult> Results,
+    bool Succeeded,
+    int TotalItemsRead,
+    int TotalItemsWritten,
+    IReadOnlyList<string> Messages);

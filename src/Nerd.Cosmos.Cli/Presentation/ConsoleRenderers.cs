@@ -136,4 +136,135 @@ internal static class ConsoleRenderers
 
         console.Write(issuesTable);
     }
+
+    public static void RenderCopyPlanBatch(IAnsiConsole console, CopyPlanBatch batch)
+    {
+        var summaryTable = new Table().RoundedBorder();
+        summaryTable.AddColumn("Field");
+        summaryTable.AddColumn("Value");
+        summaryTable.AddRow("Selection mode", batch.SelectionMode.ToString());
+        summaryTable.AddRow("Plans", batch.Plans.Count.ToString());
+        summaryTable.AddRow("Can execute", batch.CanExecute ? "yes" : "no");
+        summaryTable.AddRow("Summary", batch.Summary);
+        console.Write(summaryTable);
+
+        var plansTable = new Table().RoundedBorder();
+        plansTable.AddColumn("Source container");
+        plansTable.AddColumn("Target container");
+        plansTable.AddColumn("Scope");
+        plansTable.AddColumn("Can execute");
+        plansTable.AddColumn("Engine");
+
+        foreach (var plan in batch.Plans)
+        {
+            plansTable.AddRow(
+                plan.Request.Source.ContainerName,
+                plan.Request.Target.ContainerName,
+                plan.Request.Scope.Mode.ToString(),
+                plan.CanExecute ? "yes" : "no",
+                plan.RecommendedEngine.ToString());
+        }
+
+        console.Write(plansTable);
+
+        var issuesTable = new Table().RoundedBorder();
+        issuesTable.AddColumn("Severity");
+        issuesTable.AddColumn("Issue");
+
+        foreach (var issue in batch.Issues)
+        {
+            issuesTable.AddRow(issue.Severity.ToString().ToLowerInvariant(), issue.Message);
+        }
+
+        console.Write(issuesTable);
+    }
+
+    public static void RenderExecutionBatch(IAnsiConsole console, CopyExecutionBatchResult batch)
+    {
+        var summary = new Table().RoundedBorder();
+        summary.AddColumn("Field");
+        summary.AddColumn("Value");
+        summary.AddRow("Requested engine", batch.RequestedEngine.ToString());
+        summary.AddRow("Succeeded", batch.Succeeded ? "yes" : "no");
+        summary.AddRow("Items read", batch.TotalItemsRead.ToString());
+        summary.AddRow("Items written", batch.TotalItemsWritten.ToString());
+        summary.AddRow("Messages", string.Join(Environment.NewLine, batch.Messages));
+        console.Write(summary);
+
+        var results = new Table().RoundedBorder();
+        results.AddColumn("Source");
+        results.AddColumn("Target");
+        results.AddColumn("Engine");
+        results.AddColumn("Status");
+        results.AddColumn("Read");
+        results.AddColumn("Written");
+        results.AddColumn("Artifact");
+
+        foreach (var result in batch.Results)
+        {
+            results.AddRow(
+                result.SourceContainerName,
+                result.TargetContainerName,
+                result.Engine.ToString(),
+                result.Status.ToString(),
+                result.ItemsRead.ToString(),
+                result.ItemsWritten.ToString(),
+                result.ArtifactPath ?? "-");
+        }
+
+        console.Write(results);
+
+        var details = batch.Results
+            .Where(result => result.Messages.Count > 0 || !string.IsNullOrWhiteSpace(result.ArtifactPath))
+            .ToArray();
+
+        if (details.Length == 0)
+        {
+            return;
+        }
+
+        var detailTable = new Table().RoundedBorder();
+        detailTable.AddColumn("Plan");
+        detailTable.AddColumn("Details");
+
+        foreach (var result in details)
+        {
+            var lines = new List<string>();
+            lines.Add(result.Summary);
+
+            if (!string.IsNullOrWhiteSpace(result.ArtifactPath))
+            {
+                lines.Add($"Artifact: {result.ArtifactPath}");
+            }
+
+            lines.AddRange(result.Messages);
+            detailTable.AddRow(
+                $"{result.SourceContainerName} -> {result.TargetContainerName}",
+                string.Join(Environment.NewLine, lines.Distinct()));
+        }
+
+        console.Write(detailTable);
+    }
+
+    public static void RenderExecutionProgress(IAnsiConsole console, CopyExecutionProgressUpdate update)
+    {
+        var color = update.Stage switch
+        {
+            CopyExecutionProgressStage.Starting => "blue",
+            CopyExecutionProgressStage.Succeeded => "green",
+            CopyExecutionProgressStage.Failed => "red",
+            CopyExecutionProgressStage.Skipped => "yellow",
+            _ => "grey",
+        };
+
+        var source = Markup.Escape(update.SourceContainerName);
+        var target = Markup.Escape(update.TargetContainerName);
+        var engine = Markup.Escape(update.Engine.ToString());
+        var message = Markup.Escape(update.Message);
+        var artifact = string.IsNullOrWhiteSpace(update.ArtifactPath)
+            ? string.Empty
+            : $" [grey](artifact: {Markup.Escape(update.ArtifactPath)})[/]";
+
+        console.MarkupLine($"[{color}]{Markup.Escape(update.Stage.ToString())}[/] {source} -> {target} via {engine}: {message}{artifact}");
+    }
 }
